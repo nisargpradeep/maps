@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>झाडांचा क्लिक-नकाशा</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f5ef;--sf:#fff;--tx:#1d2a1f;--mu:#667064;--ac:#2f6b3a;--bd:#d9d8cc;--sh:0 2px 10px #0003;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a15;--sf:#1e261f;--tx:#e8ece6;--mu:#9aa597;--ac:#7cc48a;--bd:#33402f;color-scheme:dark}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 "Noto Sans Devanagari",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--sf);border-bottom:1px solid var(--bd);padding:6px 10px;display:flex;flex-direction:column;gap:6px;z-index:6;position:relative}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+h1{font-size:16px;margin:0;flex:1}.cnt{color:var(--mu);font-size:13px}
+button,.chip{font:inherit;color:var(--tx)}
+.seg button,.chip,.sm{border:1px solid var(--bd);background:var(--bg);padding:5px 11px;border-radius:16px;cursor:pointer}
+.seg button.on,.chip.on,.sm.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#panel{position:absolute;left:0;right:0;top:100%;background:var(--sf);border-bottom:1px solid var(--bd);box-shadow:var(--sh);padding:6px 10px;max-height:32vh;overflow:auto;display:none;gap:6px;flex-direction:column}
+#panel .chip{padding:2px 8px;font-size:13px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:2px solid #fff;box-shadow:0 0 0 1px #0006;cursor:pointer}
+#panel.show{display:flex}#panel .row{margin:0}
+input[type=text],select{border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:5px 10px;border-radius:16px;min-width:0}
+input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none;cursor:pointer}
+.chip small{opacity:.7;margin-left:3px}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#vp{flex:1;position:relative;overflow:hidden;touch-action:none;background:#fff}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world img{display:block;user-select:none;-webkit-user-drag:none}
+svg{position:absolute;left:0;top:0}
+circle.p{stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke}
+circle.sel{stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+circle.gh{stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+#card{position:absolute;left:8px;right:8px;bottom:56px;max-width:460px;max-height:min(58%,calc(100% - 72px));overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;display:none;z-index:4}
+#card b{font-size:17px}.m{color:var(--mu);font-size:13px}#card a{color:var(--ac)}#card .row{margin-top:6px}
+#tip{position:absolute;pointer-events:none;background:#000c;color:#fff;font-size:12px;padding:2px 7px;border-radius:6px;display:none;z-index:3;white-space:nowrap}
+.zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zb button{width:36px;height:36px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);font-size:20px;box-shadow:var(--sh)}
+#ban{position:absolute;left:8px;top:8px;right:56px;background:#ffd400;color:#222;border-radius:8px;padding:5px 9px;font-size:13px;display:none;z-index:3}
+#modal,#pick{position:absolute;inset:0;background:#000a;display:none;z-index:9;align-items:center;justify-content:center;padding:14px}
+#modal>div{background:var(--sf);border-radius:12px;padding:12px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
+#pick{color:#fff;text-align:center;flex-direction:column;gap:12px;z-index:8}
+textarea{width:100%;height:240px;box-sizing:border-box;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font:12px monospace}
+#sheet{position:absolute;left:8px;bottom:8px;width:min(440px,calc(100% - 16px));max-height:40%;display:none;flex-direction:column;background:var(--sf);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh);z-index:3;font-size:12px}
+#sheet.show{display:flex}#sheet .sh{display:flex;align-items:center;gap:8px;padding:4px 8px;font-weight:600;border-bottom:1px solid var(--bd)}#sheet .sh span{flex:1}
+#sheet .sc{overflow:auto}#sheet.min .sc{display:none}#sheet.min .sh{border-bottom:0}
+#sheet table{border-collapse:collapse;width:100%}#sheet th{position:sticky;top:0;background:var(--bg);text-align:left;padding:3px 6px;border:1px solid var(--bd)}
+#sheet td{padding:3px 6px;border:1px solid var(--bd);vertical-align:top;cursor:pointer}#sheet td:first-child{white-space:nowrap}
+#sheet tr.sel td{background:#2f6b3a26}#sheet tr.hit td{background:#ffd40066}#sheet td i.c{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+#vp.hs #card{left:auto;right:8px;width:min(460px,calc(100% - 464px))}
+@media (max-width:720px){#vp.hs #card{left:8px;right:8px;width:auto}#vp.co #sheet{display:none}}
+</style></head><body>
+<header>
+ <div class="row"><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><button class="sm" id="csvb"></button><input type="file" id="csvf" accept=".csv,text/csv" multiple hidden><button class="sm" id="lgb"></button></div>
+ <div class="row seg" id="tabs"></div>
+ <div id="panel"></div>
+</header>
+<div id="vp"><div id="world"><img id="mapimg" alt="" src="map.jpg"><svg id="sv"><g id="zg"></g><g id="pg"></g><circle id="gh" class="gh" style="display:none"></circle></svg></div>
+ <div class="zb"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button></div>
+ <div id="sheet"></div><div id="tip"></div><div id="card"></div></div>
+<input type="color" id="spc" style="position:fixed;left:-50px;top:0;width:1px;height:1px;opacity:0;pointer-events:none"><div id="pick"><div id="pk"></div><button class="sm" id="pkb"></button></div>
+<script src="zones.js"></script>
+<script>
+const T={mr:{title:'झाडांचा नकाशा',all:'सर्व',sp:'झाडांची प्रजाती',zone:'झोन',search:'शोध',edit:'✎ संपादन',editOn:'✎ संपादन चालू',trees:'झाडे',ph:'नाव किंवा क्र. टाका…',reset:'रीसेट',no:'क्र.',zoneL:'झोन',gm:'Google Maps मध्ये उघड',close:'बंद',here:'या जागी झाडे:',
+ ban:'संपादन चालू: झाड ड्रॅग करून हलव · रिकाम्या जागी टॅप करून नवे जोड · झाड निवडून काढ · शेवटी "CSV" बटणाने अपडेट केलेली फाईल घे.',addH:'नवीन झाड',name:'झाडाचे नाव',type:'प्रकार',add:'जोडा',cancel:'रद्द',del:'काढा',exp:'⬇ CSV',undo:'सर्व बदल रद्द',copy:'कॉपी',dl:'डाउनलोड',expT:'अपडेट केलेली CSV — ही trees.csv म्हणून ठेव',conf:'सर्व संपादने रद्द करायची?',csv:'CSV निवडा',
+ noSp:'species.csv लोड झाली नाही, म्हणून इतर नावांची शीट आणि शोधातली रोमन स्पेलिंग (chafa, ukshi…) चालणार नाहीत. "CSV निवडा" दाबून trees.csv आणि species.csv दोन्ही एकत्र निवड (Ctrl दाबून).',csvFail:'trees.csv आणि species.csv दोन्ही एकत्र निवड (Ctrl दाबून) — आपोआप वाचता आली नाही (फाईल थेट उघडली असेल तर असं होतं). खालील बटणाने CSV निवड, किंवा फोल्डर वेब-होस्टवर ठेव.',colL:'🎨 रंग बदला',colSp:'संपूर्ण प्रजातीला लागू',colReset:'रंग रीसेट',hideP:'▲ पॅनल लपव',showP:'▼ पॅनल दाखव',dotHint:'(ठिपक्यावर दाबून प्रजातीचा रंग बदल)',cons:'बांधकाम व पाथवेज',shT:'प्रजाती — नावांची यादी',shC1:'यादीतलं नाव',shC2:'इतर नावे (मराठी · इंग्लिश · शास्त्रीय)',shH:'▾ लपव',shS:'▴ दाखव',found:'सापडलं:',none:'काहीही सापडलं नाही'},
+en:{title:'Tree map',all:'All',sp:'Tree species',zone:'Zones',search:'Search',edit:'✎ Edit',editOn:'✎ Editing',trees:'trees',ph:'Type a name or number…',reset:'Reset',no:'No.',zoneL:'Zone',gm:'Open in Google Maps',close:'Close',here:'Trees here:',
+ ban:'Edit mode: drag a tree to move it · tap an empty spot to add one · select a tree to delete · finally use the "CSV" button to get the updated file.',addH:'New tree',name:'Tree name',type:'Type',add:'Add',cancel:'Cancel',del:'Delete',exp:'⬇ CSV',undo:'Undo all changes',copy:'Copy',dl:'Download',expT:'Updated CSV — save it as trees.csv',conf:'Undo all edits?',csv:'Choose CSV',
+ noSp:'species.csv did not load, so the names sheet and Roman-spelling search (chafa, ukshi…) will not work. Press "Choose CSV" and select both trees.csv and species.csv together (hold Ctrl).',csvFail:'Choose both trees.csv and species.csv together (hold Ctrl) — could not read them automatically (this happens when the file is opened directly). Choose the CSV with the button below, or put the folder on a web host.',colL:'🎨 Change colour',colSp:'Apply to whole species',colReset:'Reset colour',hideP:'▲ Hide panel',showP:'▼ Show panel',dotHint:'(tap the dot to change the species colour)',cons:'Structures & pathways',shT:'Species — name list',shC1:'Name in list',shC2:'Other names (Marathi · English · scientific)',shH:'▾ Hide',shS:'▴ Show',found:'Found:',none:'Nothing found'}};
+const GC='बांधकाम व पाथवेज',ZEN={1:'Grassy / open area',2:'Dense canopy (forest)',3:'Open & rocky area',4:'Landscaped area',5:'Ornamental area',6:'Bungalow',7:'Porch',8:'Main pathway',9:'Swimming pool',10:'Gazebo',11:'Tree house',12:"Caretaker's room",13:'Pathway 1',14:'Pathway 2',15:'Pathway 3',16:'Nala 1',17:'Nala 2'},GEN={'नाला':'Nala'};
+const zn=z=>L==='en'?ZEN[z.id]||z.name:z.name,gl=g=>L==='en'?GEN[g]||g:g,pn=p=>L==='en'&&p.en?p.en:p.name;
+void 0;
+let L=(()=>{try{return localStorage.getItem('treemap_lang')==='en'?'en':'mr'}catch(e){return'mr'}})();const t=k=>T[L][k];
+const ZI=ZONES.items,W=ZONES.W,H=ZONES.H,GRID=ZONES.GRID,GW=ZONES.GW,TR=ZONES.T;
+const ZN={};const zref=()=>ZI.forEach(z=>ZN[z.id]=zn(z));zref();
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const vp=$('vp'),wd=$('world'),sg=$('pg'),zg=$('zg'),gh=$('gh'),card=$('card'),panel=$('panel'),tip=$('tip'),tabs=$('tabs');
+let ph=0,shownZ=new Set(),on={all:0,sp:0,zone:0,search:0},selSp=new Set(),allSp=0,selZ=new Set(),text='',cur=null,group=[],k=1,tx=0,ty=0,edit=false,drag=null;
+let SP={},INF={},MT=new Set(),MS=new Set(),Q='',shMin=innerWidth<720;
+let RAW={hd:[],rows:[],no:[],ix:{}},PTS=[],NMAX=0,E={add:[],rem:[],mov:{}},EK='',D=[],els=[],cnt={},spl=[];
+let CC={sp:{},tr:{}};try{CC=JSON.parse(localStorage.getItem('treemap_colors_v1'))||CC}catch(e){}
+const saveC=()=>{try{localStorage.setItem('treemap_colors_v1',JSON.stringify(CC))}catch(e){}};
+const saveE=()=>{try{localStorage.setItem(EK,JSON.stringify(E))}catch(e){}};
+// colours (stable per species name; user can override)
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h>>>0};
+function hsl2hex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const q=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(q-3,9-q,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+const dcol={};const defCol=key=>dcol[key]||(dcol[key]=(h=>hsl2hex(h%360,62+(h>>9)%26,36+(h>>14)%14))(hsh(key)));
+const spCol=s=>CC.sp[s]||defCol(s),colorOf=p=>CC.tr[p.no]||CC.sp[p.key]||defCol(p.key);
+const nk=n=>n.replace('अैन','ऐन').replace(' (no tag)','');
+const nz=x=>(x||'').toLowerCase().replace(/अै/g,'ऐ').replace(/अु/g,'उ').replace(/अू/g,'ऊ').replace(/\s+/g,' ').trim();
+const nw=x=>' '+x.replace(/[(),\/;.\-]+/g,' ').replace(/\s+/g,' ').trim();
+const lab=k=>L==='mr'?((INF[k]&&INF[k].mr)||k):((INF[k]&&INF[k].en)||k);
+function sciH(s){return s.split(/(\s+)/).map(w=>(!w||/^\s+$/.test(w)||/^(sp\.|spp\.|×)$/.test(w))?w:'<i>'+w+'</i>').join('')}
+function setSp(txt){const a=parseCSV(txt),h=a[0].map(x=>x.trim().toLowerCase()),c=n=>h.findIndex(x=>x.startsWith(n)),ix={en:c('english'),mr:c('marathi'),ot:c('other'),sci:c('scientific'),k:c('search'),tn:c('tree')};SP={};
+ a.slice(1).forEach(r=>{const g=i=>i>=0?(r[i]||'').trim():'',l=x=>x.split(';').map(y=>y.trim()).filter(Boolean),mr=g(ix.mr);if(mr)SP[nk(mr)]={en:g(ix.en),mr,oth:l(g(ix.ot)),sci:g(ix.sci),keys:l(g(ix.k)),tn:l(g(ix.tn))}});
+ Object.keys(SP).forEach(k=>[...SP[k].oth,...SP[k].tn].forEach(o=>{const a=nk(o);if(!SP[a])SP[a]=SP[k]}))}
+// geometry
+const CTX=document.createElement('canvas').getContext('2d'),MAN=ZI.filter(z=>z.id>3&&z.path).map(z=>[z.id,new Path2D(z.path)]);
+function zoneAt(x,y){const cx=Math.floor(x/10),cy=Math.floor(y/10),GH=GRID.length/GW;for(let r=0;r<=6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=GW||Y>=GH)continue;const v=+GRID[Y*GW+X];if(v)return v}return 2}
+const zonesOf=(x,y)=>{const r=[zoneAt(x,y)];MAN.forEach(([id,p])=>{if(CTX.isPointInPath(p,x,y,'evenodd'))r.push(id)});return r};
+function ll2px(lat,lon){const e=(lon-TR.lon0)*111320*Math.cos(TR.lat0*Math.PI/180),n=(lat-TR.lat0)*110574;return[TR.ax+TR.sr*e+TR.si*n,TR.ay+TR.si*e-TR.sr*n]}
+function px2ll(x,y){const dx=x-TR.ax,dy=y-TR.ay,d=TR.sr*TR.sr+TR.si*TR.si,wr=(dx*TR.sr+dy*TR.si)/d,wi=(dy*TR.sr-dx*TR.si)/d;return[TR.lat0-wi/110574,TR.lon0+wr/(111320*Math.cos(TR.lat0*Math.PI/180))]}
+// data
+function mk(o){const[x,y]=ll2px(o.lat,o.lon),s=SP[o.key];return Object.assign({},o,{x,y,zs:zonesOf(x,y)},s?{key:nk(s.mr)}:{})}
+function sortSp(){spl=Object.keys(cnt).sort((a,b)=>{const x=lab(a),y=lab(b);if(L==='mr')return x.localeCompare(y,'mr',{sensitivity:'base'});const ex=INF[a].en,ey=INF[b].en;if(!ex!=!ey)return ex?-1:1;return x.localeCompare(y,'en',{sensitivity:'base'})})}
+function build(){D=[];
+ PTS.forEach(a=>{if(E.rem.includes(a.no))return;const m=E.mov[a.no];D.push(mk(m?Object.assign({},a,{lat:m[0],lon:m[1]}):a))});
+ E.add.forEach(a=>{if(E.rem.includes(a.no))return;const m=E.mov[a.no];D.push(mk(Object.assign({},a,m?{lat:m[0],lon:m[1]}:{},{added:1})))});
+ cnt={};INF={};D.forEach(p=>{cnt[p.key]=(cnt[p.key]||0)+1;if(!INF[p.key])INF[p.key]=SP[p.key]||{en:p.en,mr:p.key,oth:[],sci:p.sci,keys:[]}});
+ D.forEach(p=>{const i=INF[p.key];p.nm=[p.name,p.en,p.sci,i.en,i.mr,i.sci,...i.oth,...i.keys].map(nz).filter(Boolean)});
+ sortSp();
+ sg.innerHTML='';els=D.map(p=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('class','p');sg.appendChild(c);return c})}
+function vis(p){if(on.all)return true;
+ if(on.sp&&(allSp||selSp.has(p.key)))return true;
+ if(on.search&&Q&&MT.has(p.no))return true;
+ return false}
+const anyOn=()=>on.all||on.sp||on.zone||on.search;
+function prepSearch(){Q=on.search?nz(text):'';MT=new Set();MS=new Set();if(!Q)return;const q=nw(Q),wm=n=>nw(n).includes(q),W=D.some(p=>p.nm.some(wm));
+ D.forEach(p=>{if(String(p.no)===Q||p.nm.some(n=>W?wm(n):n.includes(Q))){MT.add(p.no);MS.add(p.key)}})}
+function render(){prepSearch();let n=0;D.forEach((p,i)=>{const c=els[i],s=cur===i,v=vis(p)||s;c.style.display=v?'':'none';if(v){if(vis(p))n++;c.setAttribute('fill',colorOf(p))}});
+ $('cnt').textContent=anyOn()?n+' / '+D.length+' '+t('trees'):D.length+' '+t('trees');
+ zg.innerHTML='';const ids=on.all?ZI.map(z=>z.id):on.zone?[...selZ]:[];shownZ=new Set(ids);
+ ZI.forEach(z=>{if(!ids.includes(z.id)||!z.path)return;const pa=document.createElementNS(NS,'path');pa.setAttribute('d',z.path);const cn=z.id>=6&&z.id<=15;pa.setAttribute('fill',cn?'#ff3b3b':z.color);pa.setAttribute('fill-opacity',cn?.5:on.all?.3:.38);pa.setAttribute('fill-rule','evenodd');pa.style.pointerEvents='none';zg.appendChild(pa)});
+ const sr=$('sres');if(sr)sr.textContent=!Q?'':MS.size?t('found')+' '+spl.filter(k=>MS.has(k)).map(k=>lab(k)+(INF[k].mr!==lab(k)?' ('+INF[k].mr+')':'')+' · '+cnt[k]).join(' | '):t('none');
+ document.querySelectorAll('#sheet tr[data-k]').forEach(r=>r.classList.toggle('hit',MS.has(r.dataset.k)));
+ size()}
+function size(){els.forEach((c,i)=>{const s=cur===i;c.setAttribute('r',(s?9:6.75)/k);c.classList.toggle('sel',s);c.setAttribute('fill-opacity',1);if(s)sg.appendChild(c)});gh.setAttribute('r',6.75/k)}
+// panels
+function chip(txt,onf,fn,color,n){const b=document.createElement('button');b.className='chip'+(onf?' on':'');b.innerHTML=(color?`<i style="background:${color}"></i>`:'')+txt+(n!=null?`<small>${n}</small>`:'');b.onclick=()=>{const st=panel.scrollTop;fn();panelB();panel.scrollTop=st;render()};return b}
+function rowOf(label){const w=document.createElement('div');w.className='row';w.style.width='100%';if(label){const s=document.createElement('span');s.className='m';s.textContent=label;w.appendChild(s)}return w}
+function panelB(){panel.innerHTML='';const any3=on.sp||on.zone||on.search;panel.className=(any3&&!ph)?'show':'';$('phb').style.display=any3?'':'none';$('phb').textContent=ph?t('showP'):t('hideP');
+ if(on.search){const i=document.createElement('input');i.type='text';i.placeholder=t('ph');i.value=text;i.style.cssText='width:100%;box-sizing:border-box';i.oninput=e=>{text=e.target.value.trim();render()};panel.appendChild(i);const rs=document.createElement('div');rs.id='sres';rs.className='m';panel.appendChild(rs)}
+ if(on.sp){const w=rowOf(t('sp')+':');{const h=document.createElement('span');h.className='m';h.style.fontSize='12px';h.textContent=t('dotHint');w.appendChild(h)}w.appendChild(chip(t('all'),allSp,()=>{allSp=allSp?0:1;if(allSp)selSp.clear()}));spl.forEach(s=>{const b=chip(lab(s),!allSp&&selSp.has(s),()=>{allSp=0;selSp.has(s)?selSp.delete(s):selSp.add(s)},spCol(s),cnt[s]);const d=b.querySelector('i');if(d){d.className='dot';d.style.background=spCol(s);d.onclick=e=>{e.stopPropagation();const c=$('spc'),rc=d.getBoundingClientRect();c.style.left=Math.max(8,Math.min(rc.left,innerWidth-330))+'px';c.style.top=(rc.bottom+4)+'px';c.value=spCol(s);c.oninput=()=>{CC.sp[s]=c.value;D.forEach(q=>{if(q.key===s)delete CC.tr[q.no]});saveC();d.style.background=c.value;render()};c.onchange=()=>{panelB()};c.click()}}b.title=INF[s].mr;w.appendChild(b)});panel.appendChild(w)}
+ sheetB();
+ if(on.zone&&!on.all){const cz=id=>D.filter(p=>p.zs.includes(id)).length,tog=z=>chip(zn(z),selZ.has(z.id),()=>{selZ.has(z.id)?selZ.delete(z.id):selZ.add(z.id)},z.color,cz(z.id));
+  const allIds=ZI.map(z=>z.id),aon=allIds.every(i=>selZ.has(i));
+  let w=rowOf(t('zone')+':');w.appendChild(chip(t('all'),aon,()=>{aon?selZ.clear():allIds.forEach(i=>selZ.add(i))}));ZI.filter(z=>!z.group).forEach(z=>w.appendChild(tog(z)));{const cs=ZI.filter(z=>z.group===GC),con=cs.every(z=>selZ.has(z.id));w.appendChild(chip(t('cons'),con,()=>{cs.forEach(z=>con?selZ.delete(z.id):selZ.add(z.id))},'#ff3b3b',D.filter(p=>cs.some(z=>p.zs.includes(z.id))).length))}panel.appendChild(w);
+  [...new Set(ZI.filter(z=>z.group&&z.group!==GC).map(z=>z.group))].forEach(g=>{const its=ZI.filter(z=>z.group===g),gon=its.every(z=>selZ.has(z.id));w=rowOf(gl(g)+':');w.appendChild(chip(t('all'),gon,()=>{its.forEach(z=>gon?selZ.delete(z.id):selZ.add(z.id))}));its.forEach(z=>w.appendChild(tog(z)));panel.appendChild(w)})}}
+function sheetB(){const sh=$('sheet'),old=sh.querySelector('.sc'),st=old?old.scrollTop:0;vp.classList.toggle('hs',!!on.sp);sh.className=(on.sp?'show':'')+(shMin?' min':'');if(!on.sp){sh.innerHTML='';return}
+ sh.innerHTML=`<div class="sh"><span>${t('shT')}</span><button class="sm" id="shb">${shMin?t('shS'):t('shH')}</button></div><div class="sc"><table><tr><th>${t('shC1')}</th><th>${t('shC2')}</th></tr></table></div>`;
+ const tb=sh.querySelector('table');spl.forEach(k=>{const i=INF[k],tr=document.createElement('tr');tr.dataset.k=k;if(allSp||selSp.has(k))tr.className='sel';
+  tr.innerHTML=`<td><i class="c" style="background:${spCol(k)}"></i>${lab(k)} <small class="m">${cnt[k]}</small></td><td>${[i.mr,i.en,...i.oth].filter(x=>x&&x!==lab(k)).join(' · ')}${i.sci?(' · '+sciH(i.sci)):''}</td>`;
+  tr.onclick=()=>{allSp=0;selSp.has(k)?selSp.delete(k):selSp.add(k);panelB();render()};tb.appendChild(tr)});
+ $('shb').onclick=()=>{shMin=!shMin;sheetB()};sh.querySelector('.sc').scrollTop=st}
+['all','sp','zone','search'].forEach(m=>{const b=document.createElement('button');b.textContent=t(m);b.dataset.m=m;b.onclick=()=>{on[m]=on[m]?0:1;b.classList.toggle('on',!!on[m]);panelB();render();closeCard()};tabs.appendChild(b)});
+{const r=document.createElement('button');r.className='sm';r.id='rsb';r.textContent=t('reset');r.onclick=()=>{ph=0;on={all:0,sp:0,zone:0,search:0};allSp=0;selSp.clear();selZ.clear();text='';tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));panelB();render();closeCard();fit()};tabs.appendChild(r);const q=document.createElement('button');q.className='sm';q.id='phb';q.style.display='none';q.onclick=()=>{ph=ph?0:1;panelB()};tabs.appendChild(q)}
+$('ttl').textContent=t('title');
+// card
+function closeCard(){vp.classList.remove('co');cur=null;group=[];card.style.display='none';render()}
+function show(i,grp){cur=i;vp.classList.add('co');if(grp)group=grp;const p=D[i];card.style.display='block';
+ let h='';
+ 
+ h+=`<b>${pn(p)}</b> <span class="m">· ${t('no')} ${p.no}</span>${p.en||L==='en'?`<div>${L==='en'?(p.en?p.name:''):p.en}</div>`:''}${p.sci?`<div class="m">${sciH(p.sci)}</div>`:''}
+ <div class="row"><span class="m">${t('colL')}:</span><input type="color" id="cc" value="${colorOf(p)}"><label class="m"><input type="checkbox" id="cs"> ${t('colSp')}</label><button class="sm" id="cr">${t('colReset')}</button></div>
+ <div class="m" style="margin-top:6px"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${p.lat},${p.lon}">${t('gm')}</a> · <a href="#" id="cl">${t('close')}</a></div>`;
+ if(edit)h+=`<div class="row"><button class="sm" id="bd">${t('del')}</button></div>`;
+ card.innerHTML=h;card.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>show(+b.dataset.j));
+ $('cl').onclick=e=>{e.preventDefault();closeCard()};
+ $('cc').oninput=e=>{const v=e.target.value;if($('cs').checked){CC.sp[p.key]=v;D.forEach((q,j)=>{if(q.key===p.key)delete CC.tr[q.no]})}else CC.tr[p.no]=v;saveC();render()};
+ $('cc').onchange=()=>panelB();
+ $('cr').onclick=()=>{delete CC.tr[p.no];delete CC.sp[p.key];saveC();panelB();show(i)};
+ if(edit)$('bd').onclick=()=>{E.rem.push(p.no);saveE();closeCard();build();panelB();render()};
+ render()}
+// pan / zoom / drag
+function apply(){wd.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;size()}
+function fit(){const w=vp.clientWidth,h=vp.clientHeight;k=Math.min(w/W,h/H)*.98;tx=(w-W*k)/2;ty=(h-H*k)/2;apply()}
+function zoomAt(f,cx,cy){const nk_=Math.min(Math.max(k*f,Math.min(vp.clientWidth/W,vp.clientHeight/H)*.8),3);f=nk_/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk_;apply()}
+vp.addEventListener('wheel',e=>{if(e.target.closest('#sheet,#card'))return;e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const ptr=new Map();let moved=0;
+function near(sx,sy,px){const x=(sx-tx)/k,y=(sy-ty)/k,lim=px/k,o=[];D.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<lim)o.push([d,i])});o.sort((a,b)=>a[0]-b[0]);return o.map(a=>a[1])}
+vp.addEventListener('pointerdown',e=>{if(e.target.closest('#card,.zb,#ban,#sheet'))return;vp.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;drag=null;
+ });
+vp.addEventListener('pointermove',e=>{const r=vp.getBoundingClientRect();
+ if(!ptr.has(e.pointerId)){hover(e.clientX-r.left,e.clientY-r.top,e.pointerType);return}
+ const o=ptr.get(e.pointerId),n=[e.clientX,e.clientY];
+ if(ptr.size===1){moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);ptr.set(e.pointerId,n);
+  if(drag){if(moved>4){const x=(n[0]-r.left-tx)/k,y=(n[1]-r.top-ty)/k,p=D[drag.i];p.x=x;p.y=y;els[drag.i].setAttribute('cx',x);els[drag.i].setAttribute('cy',y);drag.on=1;hideH()}return}
+  tx+=n[0]-o[0];ty+=n[1]-o[1];apply();hideH()}
+ else if(ptr.size===2){drag=null;const ids=[...ptr.keys()],a=ptr.get(ids[0]),b=ptr.get(ids[1]),d0=Math.hypot(a[0]-b[0],a[1]-b[1]);ptr.set(e.pointerId,n);const a2=ptr.get(ids[0]),b2=ptr.get(ids[1]),d1=Math.hypot(a2[0]-b2[0],a2[1]-b2[1]);moved+=9;if(d0>0)zoomAt(d1/d0,(a2[0]+b2[0])/2-r.left,(a2[1]+b2[1])/2-r.top)}});
+vp.addEventListener('pointerup',e=>{const r=vp.getBoundingClientRect(),single=ptr.size===1,was=single&&moved<6;
+ if(single&&drag&&drag.on){const p=D[drag.i],[la,lo]=px2ll(p.x,p.y),no=p.no;E.mov[no]=[+la.toFixed(6),+lo.toFixed(6)];saveE();drag=null;ptr.delete(e.pointerId);build();panelB();cur=D.findIndex(q=>q.no===no);render();if(cur>=0)show(cur,[cur]);return}
+ drag=null;ptr.delete(e.pointerId);if(was)pick(e.clientX-r.left,e.clientY-r.top)});
+vp.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null});
+vp.addEventListener('pointerleave',hideH);
+function hideH(){gh.style.display='none';tip.style.display='none';vp.style.cursor=''}
+function hover(sx,sy,type){if(type!=='mouse')return;const n=near(sx,sy,12);if(!n.length){hideH();const x=(sx-tx)/k,y=(sy-ty)/k;let hit=null;for(const[id,p]of MAN){if(id>=6&&shownZ.has(id)&&CTX.isPointInPath(p,x,y,'evenodd'))hit=id}if(hit){tip.textContent=ZN[hit];tip.style.display='block';tip.style.left=(sx+12)+'px';tip.style.top=(sy+12)+'px'}return}const p=D[n[0]];vp.style.cursor='pointer';
+ if(els[n[0]].style.display==='none'){gh.setAttribute('cx',p.x);gh.setAttribute('cy',p.y);gh.setAttribute('fill',colorOf(p));gh.setAttribute('fill-opacity',.4);gh.setAttribute('r',6.75/k);gh.style.display=''}else gh.style.display='none';
+ tip.textContent=pn(p)+' · '+p.no+(n.length>1?' (+'+(n.length-1)+')':'');tip.style.display='block';tip.style.left=(sx+12)+'px';tip.style.top=(sy+12)+'px'}
+function pick(sx,sy){hideH();const x=(sx-tx)/k,y=(sy-ty)/k,n=near(sx,sy,14);
+ if(n.length){show(n[0],n.slice(0,10));return}
+ closeCard()}
+$('zi').onclick=()=>zoomAt(1.4,vp.clientWidth/2,vp.clientHeight/2);$('zo').onclick=()=>zoomAt(1/1.4,vp.clientWidth/2,vp.clientHeight/2);$('zf').onclick=fit;
+// CSV loading
+function parseCSV(txt){txt=txt.replace(/^\uFEFF/,'');const rows=[];let r=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'){if(txt[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;r.push(f);f='';rows.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+function setRows(txt){const all=parseCSV(txt);RAW.hd=all[0].map(x=>x.trim());const hl=RAW.hd.map(x=>x.toLowerCase()),f=re=>hl.findIndex(h=>re.test(h));
+ const ix={sr:f(/^sr/),name:f(/name of plant|^name/),lat:f(/^lat/),lon:f(/^lon/),type:f(/^type/),en:f(/english/),sci:f(/scientific/)};
+ if(ix.name<0||ix.lat<0||ix.lon<0)Object.assign(ix,{sr:-1,name:0,lat:1,lon:2,type:-1,en:-1,sci:-1});
+ RAW.ix=ix;RAW.rows=all.slice(1);RAW.no=[];PTS=[];NMAX=0;const seen=new Set(),g=(r,c)=>c>=0?(r[c]||'').trim():'';
+ RAW.rows.forEach((r,i)=>{let no=ix.sr>=0?parseInt(r[ix.sr]):NaN;if(isNaN(no))no=i+1;RAW.no.push(no);NMAX=Math.max(NMAX,no);const n=g(r,ix.name),la=parseFloat(r[ix.lat]),lo=parseFloat(r[ix.lon]);
+  if(!n||/^unknown/i.test(n)||isNaN(la)||isNaN(lo)||seen.has(no))return;seen.add(no);PTS.push({no,name:n,key:nk(n),lat:la,lon:lo,type:g(r,ix.type),en:g(r,ix.en),sci:g(r,ix.sci)})});
+ let h=5381;for(let i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))|0;EK='treemap_edits_'+h;E={add:[],rem:[],mov:{}};
+ $('pick').style.display='none';cur=null;build();panelB();render();fit()}
+addEventListener('resize',fit);
+const im=$('mapimg');im.style.width=W+'px';im.style.height=H+'px';{const sv=$('sv');sv.setAttribute('width',W);sv.setAttribute('height',H);sv.setAttribute('viewBox','0 0 '+W+' '+H)}
+$('csvb').textContent=t('csv');$('csvb').onclick=()=>$('csvf').click();$('csvf').onchange=e=>{Promise.all([...e.target.files].map(f=>f.text())).then(ts=>{const h=x=>x.replace(/^\uFEFF/,'').split(/\r?\n/)[0],sp=ts.find(x=>/marathi name/i.test(h(x))),tr=ts.find(x=>/name of plant/i.test(h(x)));if(sp)setSp(sp);if(tr)setRows(tr);else if(sp&&PTS.length){build();panelB();render()}})};$('pk').textContent=t('csvFail');$('pkb').textContent=t('csv');$('pkb').onclick=()=>$('csvf').click();
+{const o=setRows;setRows=function(x){o(x);if(!Object.keys(SP).length)setTimeout(()=>alert(t('noSp')),80)}}
+function setLang(l){L=l;try{localStorage.setItem('treemap_lang',l)}catch(e){}document.documentElement.lang=l;zref();if(typeof cnt!=='undefined'&&Object.keys(cnt).length)sortSp();tabs.querySelectorAll('[data-m]').forEach(b=>b.textContent=t(b.dataset.m));$('rsb').textContent=t('reset');
+ $('ttl').textContent=t('title');$('csvb').textContent=t('csv');$('pkb').textContent=t('csv');$('pk').textContent=t('csvFail');$('lgb').textContent=l==='en'?'मराठी':'English';
+ panelB();render();if(cur!==null&&cur>=0&&!edit)show(cur)}
+$('lgb').onclick=()=>setLang(L==='en'?'mr':'en');
+setLang(L);
+fit();
+if(typeof EMBED_CSV==='string'){if(typeof EMBED_SP==='string')setSp(EMBED_SP);setRows(EMBED_CSV)}
+else fetch('species.csv?v='+Date.now()).then(r=>r.ok?r.text():'').catch(()=>'').then(x=>{if(x)setSp(x);return fetch('trees.csv?v='+Date.now())}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(setRows).catch(()=>{$('pick').style.display='flex'});
+</script></body></html>
